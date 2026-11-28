@@ -369,7 +369,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v28";
+const APP_VERSION="v29";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -1912,14 +1912,25 @@ function makePdf(pages){
  obj(2,"<< /Type /Pages /Kids ["+pages.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] /Count "+n+" >>");
  pages.forEach((pg,i)=>{
   const pn=3+3*i,cn=pn+1,im=pn+2;
-  obj(pn,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+cn+" 0 R >>");
-  const cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
-  obj(cn,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+  obj(pn,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+im+" 0 R >> /Font << /F1 "+(3+3*n)+" 0 R /F2 "+(4+3*n)+" 0 R >> >> /Contents "+cn+" 0 R >>");
+  const k=595.28/pg.w;
+  let cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\nBT 3 Tr\n";
+  (pg.texts||[]).forEach(tx=>{
+   const t=String(tx.t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2022/g,"-").replace(/\u2192/g,"->").replace(/\u2264/g,"<=").replace(/\u2265/g,">=").replace(/[^\x20-\x7e\xa0-\xff]/g,"?").replace(/([\\()])/g,"\\$1");
+   if(!t.trim())return;
+   const left=tx.a==="right"?tx.x-tx.w:tx.a==="center"?tx.x-tx.w/2:tx.x;
+   cs+="/"+(tx.b?"F2":"F1")+" "+(tx.s*k).toFixed(2)+" Tf 1 0 0 1 "+(left*k).toFixed(2)+" "+(841.89-tx.y*k).toFixed(2)+" Tm ("+t+") Tj\n";
+  });
+  cs+="ET";
+  const csb=Uint8Array.from(cs,c=>c.charCodeAt(0)&255);
+  offs[cn]=len;push(cn+" 0 obj\n<< /Length "+csb.length+" >>\nstream\n");push(csb);push("\nendstream\nendobj\n");
   offs[im]=len;
   push(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+pg.w+" /Height "+pg.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+pg.jpeg.length+" >>\nstream\n");
   push(pg.jpeg);push("\nendstream\nendobj\n");
  });
- const total=3+3*n;
+ obj(3+3*n,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ obj(4+3*n,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+ const total=5+3*n;
  const xrefPos=len;
  let x="xref\n0 "+total+"\n0000000000 65535 f \n";
  for(let k=1;k<total;k++)x+=String(offs[k]).padStart(10,"0")+" 00000 n \n";
@@ -1939,13 +1950,14 @@ async function buildLineReport(line,onProgress,opts){
  const INK="#1e2832",MUTE="#6e7882",BLUE="#0073bc",OK="#1f8f5f",NO="#c0463e",WARM="#b9770e",PANEL="#eef3f8",RULE="#c9d3dc";
  const FONT='"Helvetica Neue",Helvetica,Arial,sans-serif';
  const pdfPages=[];
- let cv=null,ctx=null,y=0,pageNo=0;
+ let cv=null,ctx=null,y=0,pageNo=0,curTexts=[];
  const pt=v=>v*0.3528*MM;                       // font points -> px
  function font(size,bold){ctx.font=(bold?"700 ":"400 ")+pt(size)+"px "+FONT}
  function T(text,x,yy,o){
   o=o||{};font(o.size||9.5,o.bold);ctx.fillStyle=o.color||INK;ctx.textAlign=o.align||"left";ctx.textBaseline="alphabetic";
   let t=String(text==null?"":text);
   if(o.maxW){while(t.length>1&&ctx.measureText(t).width>o.maxW*MM)t=t.slice(0,-1);}
+  try{curTexts.push({t,x:x*MM,y:yy*MM,s:pt(o.size||9.5),w:ctx.measureText(t).width,a:o.align||"left",b:!!o.bold})}catch(e){}
   ctx.fillText(t,x*MM,yy*MM);
  }
  function wrap(text,maxW,size,bold){
@@ -1966,13 +1978,13 @@ async function buildLineReport(line,onProgress,opts){
   if(!cv)return;
   T("RORUN  ·  "+(isPrj(line)?lineTitle(line):"Line "+line)+"  ·  Page "+pageNo,PW/2,PH-8,{size:7.5,color:MUTE,align:"center"});
   const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",0.86));
-  pdfPages.push({jpeg:new Uint8Array(await blob.arrayBuffer()),w:PXW,h:PXH});
-  cv=null;ctx=null;
+  pdfPages.push({jpeg:new Uint8Array(await blob.arrayBuffer()),w:PXW,h:PXH,texts:curTexts});
+  cv=null;ctx=null;curTexts=[];
  }
  async function newPage(){
   await finishPage();
   cv=document.createElement("canvas");cv.width=PXW;cv.height=PXH;ctx=cv.getContext("2d");
-  ctx.fillStyle="#fff";ctx.fillRect(0,0,PXW,PXH);pageNo++;y=M;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,PXW,PXH);pageNo++;y=M;curTexts=[];
  }
  async function ensure(h){if(y+h>PH-16)await newPage()}
 
