@@ -92,6 +92,12 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
 .yn button{flex:1;padding:7px 4px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:4px;font:inherit;font-size:13px}
 .yn button[aria-pressed="true"][data-v="y"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .yn button[aria-pressed="true"][data-v="n"]{background:var(--no);border-color:var(--no);color:#fff}
+.yn button[aria-pressed="true"][data-v="ok"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button[aria-pressed="true"][data-v="nok"]{background:var(--no);border-color:var(--no);color:#fff}
+.yn button[aria-pressed="true"][data-v="na"],.yn button[aria-pressed="true"][data-v="batt"],.yn button[aria-pressed="true"][data-v="full"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.yn-mode button{padding:10px 6px;font-size:13px}
+.tp-note{margin:2px 0 4px;line-height:1.35}
+#form [hidden]{display:none!important}
 .unit{display:flex;align-items:center;gap:8px}.unit span{color:var(--mute);min-width:32px}.unit input{flex:1;min-width:0}
 .ut{display:flex;gap:4px;flex:none}
 .ut button{padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:4px;font:inherit;font-size:14px}
@@ -237,6 +243,7 @@ body.has-selbar{padding-bottom:84px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="g-ili" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><line x1="3" y1="11" x2="61" y2="11"/><line x1="3" y1="53" x2="61" y2="53"/></g><g transform="translate(-4 0)"><rect x="16" y="26" width="32" height="12" rx="3"/><path d="M10 17 L16 23 V41 L10 47 Z"/><path d="M48 17 L54 23 V41 L48 47 Z"/><rect x="22" y="21" width="5" height="5" rx="1"/><rect x="29.5" y="21" width="5" height="5" rx="1"/><rect x="37" y="21" width="5" height="5" rx="1"/><rect x="22" y="38" width="5" height="5" rx="1"/><rect x="29.5" y="38" width="5" height="5" rx="1"/><rect x="37" y="38" width="5" height="5" rx="1"/><path d="M54 27.5 H56 A4.5 4.5 0 0 1 56 36.5 H54" fill="none" stroke="#fff" stroke-width="2.8"/></g></symbol>
 <symbol id="g-clp" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><line x1="3" y1="11" x2="61" y2="11"/><line x1="3" y1="53" x2="61" y2="53"/></g><g transform="translate(-4 0)"><rect x="12" y="27" width="40" height="10" rx="2"/><rect x="8" y="17" width="6" height="30" rx="1.5"/><rect x="16.5" y="17" width="2.5" height="30" rx="1"/><rect x="21.5" y="17" width="2.5" height="30" rx="1"/><rect x="50" y="17" width="6" height="30" rx="1.5"/><rect x="45" y="17" width="2.5" height="30" rx="1"/><rect x="40" y="17" width="2.5" height="30" rx="1"/><path d="M56 27.5 H58 A4.5 4.5 0 0 1 58 36.5 H56" fill="none" stroke="#fff" stroke-width="2.8"/></g></symbol>
+<symbol id="g-tp" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="14" y="10" width="36" height="46" rx="4"/><rect x="24" y="5" width="16" height="9" rx="2"/><path d="M21 28 l4 4 l7 -8"/><line x1="21" y1="44" x2="43" y2="44"/><line x1="36" y1="31" x2="43" y2="31"/></g></symbol>
 <symbol id="g-ph" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><line x1="3" y1="11" x2="61" y2="11"/><line x1="3" y1="53" x2="61" y2="53"/></g><rect x="20" y="17.5" width="34" height="26" rx="3" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="10" y="22" width="34" height="26" rx="3"/><circle cx="19.5" cy="30" r="3.4" style="fill:var(--card)"/><path d="M12 46 L23 35.5 L29.5 41.5 L34 37.5 L42 46 Z" style="fill:var(--card)"/></symbol>
 </defs></svg>
 <header class="appbar" id="appbar">
@@ -251,6 +258,7 @@ body.has-selbar{padding-bottom:84px}
 <div class="home-grid">
  <button type="button" class="home-card" id="home-ili"><svg class="home-glyph" aria-hidden="true"><use href="#g-ili"/></svg><span class="home-label">ILI Runs</span><span class="home-count" id="cnt-ili">0</span></button>
  <button type="button" class="home-card" id="home-clp"><svg class="home-glyph" aria-hidden="true"><use href="#g-clp"/></svg><span class="home-label">CLP/GP Runs</span><span class="home-count" id="cnt-clp">0</span></button>
+ <button type="button" class="home-card" id="home-tp"><svg class="home-glyph" aria-hidden="true"><use href="#g-tp"/></svg><span class="home-label">Tool Prep</span><span class="home-count" id="cnt-tp">0</span></button>
  <button type="button" class="home-card" id="home-photos"><svg class="home-glyph" aria-hidden="true"><use href="#g-ph"/></svg><span class="home-label">Photos</span></button>
 </div>
 <div class="attn" id="attn" hidden></div>
@@ -369,7 +377,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v29";
+const APP_VERSION="v30";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -437,9 +445,31 @@ const CLP_G=[
 ["Before Launch",[["tx","Transmitter","yn"],["lpic","Launcher Picture","yn"],["toolpic_bl","Tool Pictures (Pre-Run)","yn"],["pl","Pressure Launcher","num","bar"]]],
 ["Run",[["launched","Launched","time"],["date_on","Date","date"],["received","Received","time"],["date_off","Date","date"],["pr","Pressure Receiver","num","bar"],["minid","Post-Run ID","num","mm"],["rpic","Receiver Picture","yn"],["toolpic_run","Tool Pictures (Post-Run)","yn"]]],
 ["Summary",[["duration","Run Duration","calc"],["avgspeed","Average Velocity","calc"],["iddiff","ID Difference","calc"],["gauge","Gauge Plate Check","calc"],["notes","Notes","area"]]]];
+const TP_TECH=EQUIPMENT.concat(CLP_TECH);
+const TP_MODES=["continued (FSK)","1:1","1:2","1:3","1:4","1:5","1:6"];
+const BTN_OPTS={yn:[["y","Yes"],["n","No"]],ck:[["ok","OK"],["nok","Not OK"],["na","N.A."]],ckb:[["ok","OK"],["nok","Not OK"]],cka:[["ok","OK"],["na","N.A."]],mode:[["batt","Battery install & onsite check only"],["full","Complete onsite preparation"]]};
+const isBtn=t=>!!BTN_OPTS[t];
+const TP_G=[
+["Project",[["project","Project Number","text"],["client","Client","text"],["line","Line ID (ROSEN Lineshort)","text"],["equip","Technology","sel",TP_TECH],["toolid","Tool Name / ID","text"],["tpdate","Tool Preparation Date","date"],["operator","Name of Tool Operator","sel",EMPLOYEES],["tpmode","Scope of Preparation","mode"]]],
+["1.1 Transport Damages",[["dmg","Transport Damages","yn"],["dmg_c","If Yes, Please Comment","area"]],"mech"],
+["1.2 ODO Wheel System",[["odo","ODO Wheels: Completeness, Wear, Function","ck"],["odo1a","Odo 1 a) Ø","num","mm"],["odo1b","Odo 1 b) Ø","num","mm"],["odo2a","Odo 2 a) Ø","num","mm"],["odo2b","Odo 2 b) Ø","num","mm"],["odo3a","Odo 3 a) Ø","num","mm"],["odo3b","Odo 3 b) Ø","num","mm"]],"mech"],
+["1.3 PU/PE and Support Wheels (Front to Rear)",[["sw","Support Wheels: Damage, Wear, Hardware","ck"],["pu_tps","PU Type and Position According to TPS","ck"],["pu_inst","PU/PE Installation, Damage, Hardware","ck"]].concat((()=>{const a=[];for(let i=1;i<=12;i++)a.push(["pu"+i+"_t","PU "+i+" Type","text"],["pu"+i+"_d","PU "+i+" Ø","num","mm"]);return a})()),"mech"],
+["1.4 Joints and Connecting Links",[["joints","Joints / Links: Damage, Hardware","ck"]],"mech"],
+["1.5 Brushes, Sensors, Wiring, Slider",[["brushes","Brushes: Damage and Wear","ck"],["sensors","Sensors: Damage and Wear","ck"],["wiring","Wiring: Damage and Looming","ck"],["slider","Slider: Damage and Wear","ck"]],"mech"],
+["1.6 Yoke, Sensoring, Caliper",[["yoke","Yoke Assemblies","ck"],["sensoring","Sensoring Assemblies","ck"],["caliper","Caliper Assemblies","ck"],["other_m","Other","ck"]],"mech"],
+["1.7 PRVs and N2 Filling Ports",[["prv","Pressure Relief Valves (PRVs)","ck"],["n2","Accessible N2 Filling Ports","ck"]],"mech"],
+["1.8 Speed Control Unit",[["scu","Speed Control Unit: Damage, Hardware","ck"]],"mech"],
+["1.9 Magnet Test",[["magnet","Magnet Test Within Expected Values (Below 5% Deviation)","ck"]],"mech"],
+["1.10 Segment Measurements",[["segnote","Max. OD with measuring tape. MFL: front brushes. Geometry: top of sensor carrier. UCD: front carrier slider. Calculate diameter and enter value(s).","note"],["seg1","Segment 1 Ø","num","mm"],["seg2","Segment 2 Ø","num","mm"],["seg3","Segment 3 Ø","num","mm"],["seg4","Segment 4 Ø","num","mm"],["seg5","Segment 5 Ø","num","mm"],["seg6","Segment 6 Ø","num","mm"]],"mech"],
+["2.1 Adjustment",[["adj_odo","ODO-Dipper","ck"],["adj_xgp","XGP/BMD Sensors","ck"],["adj_asc","Speed Control Unit (ASC)","ck"],["adj_gyro","Gyro (Body to Pig)","ck"]]],
+["2.2 System Controller, Gyro, Speed Control",[["sysctl","System Controller","ck"],["gyro","Gyro","ck"],["speedfn","Speed Control Functionality","ck"],["sensfn","Sensors (PDF for EMAT or UCD Sensor Test)","ck"]]],
+["2.3 Battery Info",[["coca","Consumption Calculation (RSD-CoCA) PDF Printed","ckb"],["battfn","Functionality of Each Battery Pack","cka"]]],
+["2.4 Transmitter",[["txop","Transmitter Operation","ck"],["txmode","Transmitting Mode Set To","sel",TP_MODES]]],
+["3 General",[["drytest","Dry Test Performed / Checked","ck"],["rot2","Two Full Rotation Checks Done (Parts and Bolts Secured)","yn"],["toolpic_tp","Tool Pictures Taken (Front, Back, Side of Each Segment)","yn"],["endtest","All End-Test Data Forwarded to Tool-Lead / FTES","ckb"],["notes","Comments / Remarks","area"]]]];
+function tpNotOk(r){let n=0;TP_G.forEach(g=>g[1].forEach(f=>{if(isBtn(f[2])&&r&&r[f[0]]==="nok")n++}));return n}
 let G=ILI_G,F=ILI_G.flatMap(g=>g[1]);
 let activeType="ili",formReadonly=false;
-let runs=[],clpRuns=[],editId=null,cloudDb=null,assetsApi=null,storageRef=null,photos=[],currentLine=null,pendingKind=null,cleanupRan=false,currentUser=null,listenersAttached=false;
+let runs=[],clpRuns=[],tpRuns=[],editId=null,cloudDb=null,assetsApi=null,storageRef=null,photos=[],currentLine=null,pendingKind=null,cleanupRan=false,currentUser=null,listenersAttached=false;
 const PHOTO_MAX_AGE_MS=180*24*60*60*1000;
 const KINDS=[["launcher","Launcher"],["receiver","Receiver"],["prerun","Pre-run"],["postrun","Post-run"]];
 let pendingPhotos=[];const pendingUrls=new Map();let statusMode="checking";
@@ -455,14 +485,16 @@ let listFilter=null;
 const formTech={};let pendingTech="";let selMode=false;const selected=new Set();let viewKey=null;
 try{runs=JSON.parse(localStorage.getItem("runs")||"[]")}catch(e){runs=[]}
 try{clpRuns=JSON.parse(localStorage.getItem("clpRuns")||"[]")}catch(e){clpRuns=[]}
+try{tpRuns=JSON.parse(localStorage.getItem("tpRuns")||"[]")}catch(e){tpRuns=[]}
 const $=id=>document.getElementById(id);
-function activeRunsArr(){return activeType==="clp"?clpRuns:runs}
-function activeCollName(){return activeType==="clp"?"clpRuns":"runs"}
-function setActiveRunsArr(newArr){if(activeType==="clp")clpRuns=newArr;else runs=newArr}
-function setActiveSchema(type){activeType=type;G=type==="clp"?CLP_G:ILI_G;F=G.flatMap(g=>g[1])}
+function activeRunsArr(){return activeType==="clp"?clpRuns:activeType==="tp"?tpRuns:runs}
+function activeCollName(){return activeType==="clp"?"clpRuns":activeType==="tp"?"tpRuns":"runs"}
+function setActiveRunsArr(newArr){if(activeType==="clp")clpRuns=newArr;else if(activeType==="tp")tpRuns=newArr;else runs=newArr}
+function setActiveSchema(type){activeType=type;G=type==="clp"?CLP_G:type==="tp"?TP_G:ILI_G;F=G.flatMap(g=>g[1])}
 function cacheLocal(type){
  try{
   if(type==="clp")localStorage.setItem("clpRuns",JSON.stringify(clpRuns));
+  else if(type==="tp")localStorage.setItem("tpRuns",JSON.stringify(tpRuns));
   else localStorage.setItem("runs",JSON.stringify(runs));
  }catch(e){}
 }
@@ -575,6 +607,12 @@ function attachCloudListeners(){
   if(!$("v-list").hidden&&activeType==="clp")renderList();
   if(!$("v-photos").hidden)renderPhotoLines();
  },err=>{toast("Sync interrupted — showing last known data")});
+ cloudDb.collection("tpRuns").orderBy("ts","desc").limit(500).onSnapshot(snap=>{
+  tpRuns=snap.docs.map(d=>d.data());
+  cacheLocal("tp");updateCounts();
+  if(!$("v-list").hidden&&activeType==="tp")renderList();
+  if(!$("v-photos").hidden)renderPhotoLines();
+ },err=>{toast("Sync interrupted — showing last known data")});
  cloudDb.collection("photos").orderBy("uploadedAt","desc").limit(1000).onSnapshot(snap=>{
   photos=snap.docs.map(d=>d.data());
   cleanupOldPhotos();
@@ -619,22 +657,23 @@ function allLines(){
  const set=new Set();
  runs.forEach(r=>{if(r.line)set.add(r.line)});
  clpRuns.forEach(r=>{if(r.line)set.add(r.line)});
+ tpRuns.forEach(r=>{if(r.line)set.add(r.line)});
  photos.forEach(p=>{if(p.line&&!isPrj(p.line))set.add(p.line)});
  return Array.from(set).sort();
 }
 function projectLines(project){
  const set=new Set();
- runs.concat(clpRuns).forEach(r=>{if(r.project===project&&r.line)set.add(r.line)});
+ runs.concat(clpRuns,tpRuns).forEach(r=>{if(r.project===project&&r.line)set.add(r.line)});
  return Array.from(set).sort();
 }
 function lineProjects(line){
  const seen=[];
- runs.concat(clpRuns).filter(r=>r.line===line&&r.project).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(r=>{if(seen.indexOf(r.project)<0)seen.push(r.project)});
+ runs.concat(clpRuns,tpRuns).filter(r=>r.line===line&&r.project).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(r=>{if(seen.indexOf(r.project)<0)seen.push(r.project)});
  return seen;
 }
 function allProjects(){
  const set=new Set();
- runs.concat(clpRuns).forEach(r=>{if(r.project)set.add(r.project)});
+ runs.concat(clpRuns,tpRuns).forEach(r=>{if(r.project)set.add(r.project)});
  photos.forEach(p=>{if(isPrj(p.line))set.add(String(p.line).slice(4))});
  return Array.from(set).sort().reverse();
 }
@@ -717,7 +756,7 @@ function prjLinesHtml(project){
 }
 function lineTechs(line){
  const out=[];const add=t=>{if(t&&out.indexOf(t)<0)out.push(t)};
- runs.concat(clpRuns).filter(r=>r.line===line).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(r=>add(r.equip));
+ runs.concat(clpRuns,tpRuns).filter(r=>r.line===line).sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(r=>add(r.equip));
  add(formTech[line]);
  return out;
 }
@@ -1059,7 +1098,7 @@ async function addPhotosForLine(line,kind,files,tech){
  updatePicWarnings();
 }
 const KIND_TO_FIELD={launcher:"lpic",prerun:"toolpic_bl",receiver:"rpic",postrun:"toolpic_run"};
-const PIC_KIND={lpic:"launcher",toolpic_bl:"prerun",rpic:"receiver",toolpic_run:"postrun"};
+const PIC_KIND={lpic:"launcher",toolpic_bl:"prerun",rpic:"receiver",toolpic_run:"postrun",toolpic_tp:"prerun"};
 function missingPics(r){
  if(!r||!r.line)return [];
  return Object.keys(PIC_KIND).filter(f=>r[f]==="y"&&!hasPhoto(r.line,PIC_KIND[f],r.equip,r.project)).map(f=>kindLabel(PIC_KIND[f]));
@@ -1089,6 +1128,7 @@ async function markPictureTaken(line,kind,tech){
  if(!field||!line)return;
  await markInArr(runs,"runs","ili",line,field,kind,tech);
  await markInArr(clpRuns,"clpRuns","clp",line,field,kind,tech);
+ if(kind==="prerun")await markInArr(tpRuns,"tpRuns","tp",line,"toolpic_tp",kind,tech);
 }
 async function markInArr(arr,collName,type,line,field,kind,tech){
  const ok=r=>r.line===line&&(!(TECH_KINDS.has(kind)&&tech)||r.equip===tech);
@@ -1251,15 +1291,18 @@ function refreshCalcFields(){
  F.forEach(([k,,t])=>{if(t==="calc")setCalcField(k,r)});
 }
 const SUGGEST_KEYS=["project","client","line","toolid"];
+const isPu=k=>/^pu\d+_t$/.test(k);
+const isSug=k=>SUGGEST_KEYS.includes(k)||isPu(k);
 function suggestValues(k){
- const src=k==="toolid"?runs.concat(clpRuns).sort((a,b)=>(b.ts||0)-(a.ts||0)):activeRunsArr();
+ if(isPu(k)){const st=new Set();tpRuns.forEach(r=>Object.keys(r).forEach(x=>{if(isPu(x)&&r[x])st.add(r[x])}));return [...st]}
+ const src=k==="toolid"?runs.concat(clpRuns,tpRuns).sort((a,b)=>(b.ts||0)-(a.ts||0)):activeRunsArr();
  return [...new Set(src.map(r=>r[k]).filter(Boolean))];
 }
 function showSuggestions(k,query){
  const box=$("sg-"+k);if(!box)return;
  const q=(query||"").trim().toLowerCase();
  let vals=suggestValues(k);
- vals=q?vals.filter(v=>(k==="toolid"?v.toLowerCase().includes(q):v.toLowerCase().startsWith(q))&&v.toLowerCase()!==q):vals;
+ vals=q?vals.filter(v=>((k==="toolid"||isPu(k))?v.toLowerCase().includes(q):v.toLowerCase().startsWith(q))&&v.toLowerCase()!==q):vals;
  if(!vals.length){box.classList.remove("show");box.innerHTML="";return}
  box.innerHTML=vals.slice(0,k==="toolid"?12:8).map(v=>"<button type='button' data-sg='"+k+"' data-val='"+esc(v)+"'>"+esc(v)+"</button>").join("");
  box.classList.add("show");
@@ -1268,14 +1311,17 @@ function hideSuggestions(k){const box=$("sg-"+k);if(box){box.classList.remove("s
 function hideAllSuggestions(){SUGGEST_KEYS.forEach(hideSuggestions)}
 function lastDefaults(){
  const arr=activeRunsArr();
- if(!arr.length)return{};
- const last=arr[0];
- return{client:last.client||"",equip:last.equip||"",operator:last.operator||""};
+ const d={};
+ if(arr.length){const last=arr[0];d.client=last.client||"";d.equip=last.equip||"";d.operator=last.operator||""}
+ if(activeType==="tp")d.tpdate=today();
+ return d;
 }
 const PAIR_ROWS=new Set(["line+rnum","tx+bml","lpic+toolpic_bl","bmr+bmdist_run","rpic+toolpic_run","dist+distdiff","duration+avgspeed"]);
+for(let i=1;i<=3;i++)PAIR_ROWS.add("odo"+i+"a+odo"+i+"b");for(let i=1;i<=12;i++)PAIR_ROWS.add("pu"+i+"_t+pu"+i+"_d");[[1,2],[3,4],[5,6]].forEach(([a,b])=>PAIR_ROWS.add("seg"+a+"+seg"+b));
 function fieldInner(k,l,t,u){
+ if(t==="note")return "<div class='hint tp-note'>"+l+"</div>";
  let h="<label for='f-"+k+"'>"+l+"</label>";
- if(t==="yn")h+="<div class='yn' data-k='"+k+"'><button type='button' data-v='y'>Yes</button><button type='button' data-v='n'>No</button></div>"+(PIC_KIND[k]?"<button type='button' class='pic-open' data-pk='"+PIC_KIND[k]+"'>"+CAM_SVG+"<span>Add / view photos</span></button>":"")+(PIC_KIND[k]?"<div class='pic-warn-msg'>⚠ Marked Yes, but no "+kindLabel(PIC_KIND[k])+" photo found for this line</div>":"");
+ if(isBtn(t))h+="<div class='yn"+(t!=="yn"?" yn-"+t:"")+"' data-k='"+k+"'>"+BTN_OPTS[t].map(o=>"<button type='button' data-v='"+o[0]+"'>"+o[1]+"</button>").join("")+"</div>"+(PIC_KIND[k]?"<button type='button' class='pic-open' data-pk='"+PIC_KIND[k]+"'>"+CAM_SVG+"<span>Add / view photos</span></button>":"")+(PIC_KIND[k]?"<div class='pic-warn-msg'>⚠ Marked Yes, but no "+kindLabel(PIC_KIND[k])+" photo found for this line</div>":"");
  else if(t==="time")h+="<div class='row'><input type='time' id='f-"+k+"'><button type='button' class='now' data-now='"+k+"'>Now</button></div>";
  else if(t==="num")h+="<div class='unit'><input type='text' inputmode='decimal' id='f-"+k+"'><span>"+u+"</span></div>";
  else if(t==="dnum")h+="<div class='unit'><input type='text' inputmode='decimal' id='f-"+k+"'><div class='ut' data-k='"+k+"-unit'>"+u.map(o=>"<button type='button' data-v='"+o+"'>"+o+"</button>").join("")+"</div></div>";
@@ -1283,15 +1329,22 @@ function fieldInner(k,l,t,u){
  else if(t==="sel")h+="<select id='f-"+k+"'><option value=''>Select…</option>"+u.map(o=>"<option value='"+o+"'>"+o+"</option>").join("")+"</select>";
  else if(t==="calc")h+="<div class='calc-display' id='f-"+k+"'>—</div>";
  else h+="<input type='"+(t==="date"?"date":"text")+"' id='f-"+k+"' "+(t==="text"?"autocapitalize='characters' autocomplete='off'":"")+(k==="project"||k==="bmsn_l"||k==="bmsn_r"?" inputmode='numeric' pattern='[0-9]*'":"")+(k==="rnum"?" maxlength='3'":"")+(VALID[k]?" placeholder='"+VALID[k].ex+"'":"")+">";
- if(SUGGEST_KEYS.includes(k))h+="<div class='suggest-list' id='sg-"+k+"'></div>";
+ if(isSug(k))h+="<div class='suggest-list' id='sg-"+k+"'></div>";
  if(VALID[k])h+="<div class='hint'>"+VALID[k].hint+"</div>";
  if(k==="toolid")h+="<div class='hint'>Use CAPITAL letters only (e.g. MFLC-12)</div>";
  return h;
 }
+function btnVal(k){const p=document.querySelector("#form [data-k='"+k+"'] [aria-pressed='true']");return p?p.dataset.v:""}
+function applyTpVis(){
+ if(activeType!=="tp"||!$("form"))return;
+ const batt=btnVal("tpmode")==="batt";
+ document.querySelectorAll("#form fieldset[data-grp='mech']").forEach(fs=>{fs.hidden=batt});
+ const c=$("f-dmg_c");if(c){const w=c.closest(".f");if(w)w.hidden=btnVal("dmg")!=="y"}
+}
 function build(){
  const f=$("form");f.innerHTML="";
- G.forEach(([name,fs])=>{
-  const fe=document.createElement("fieldset");fe.innerHTML="<legend>"+name+"</legend>";
+ G.forEach(([name,fs,grp])=>{
+  const fe=document.createElement("fieldset");fe.innerHTML="<legend>"+name+"</legend>";if(grp)fe.dataset.grp=grp;
   for(let i=0;i<fs.length;i++){
    const cur=fs[i],nxt=fs[i+1];
    if(nxt&&PAIR_ROWS.has(cur[0]+"+"+nxt[0])){
@@ -1378,7 +1431,7 @@ function initFormListeners(){
   const y=e.target.closest(".yn button");if(y){const on=y.getAttribute("aria-pressed")==="true";
    y.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
    if(!on)y.setAttribute("aria-pressed","true");
-   updatePicWarnings();return}
+   updatePicWarnings();applyTpVis();return}
   const c=e.target.closest("#complete");if(c){const on=c.getAttribute("aria-pressed")==="true";
    c.setAttribute("aria-pressed",String(!on));c.textContent=!on?"✓ Complete":"Mark Complete";
    if(editId)setCompleteNow(editId,!on);
@@ -1393,10 +1446,10 @@ function initFormListeners(){
  f.addEventListener("focusin",e=>{
   if(formReadonly)return;
   const k=e.target.id&&e.target.id.startsWith("f-")?e.target.id.slice(2):null;
-  if(k&&SUGGEST_KEYS.includes(k))showSuggestions(k,e.target.value)});
+  if(k&&isSug(k))showSuggestions(k,e.target.value)});
  f.addEventListener("focusout",e=>{
   const k=e.target.id&&e.target.id.startsWith("f-")?e.target.id.slice(2):null;
-  if(k&&SUGGEST_KEYS.includes(k))setTimeout(()=>hideSuggestions(k),200);
+  if(k&&isSug(k))setTimeout(()=>hideSuggestions(k),200);
   if(k==="line")syncPicFromLine(e.target.value)});
  f.addEventListener("input",e=>{
   if(formReadonly)return;
@@ -1406,7 +1459,7 @@ function initFormListeners(){
   if(k==="project")maskProject(e.target);
   if(k==="rnum")maskRnum(e.target);
   if(k&&VALID[k])validateField(k);
-  if(k&&SUGGEST_KEYS.includes(k))showSuggestions(k,e.target.value);
+  if(k&&isSug(k))showSuggestions(k,e.target.value);
   if(k==="launched"||k==="date_on"||k==="received"||k==="date_off"||k==="dist"||k==="expspeed"||k==="cdist"||k==="origid"||k==="minid"||k==="ilimin"||k==="line"||k==="passid")refreshCalcFields()});
 }
 function maskProject(el){
@@ -1433,19 +1486,21 @@ function validateField(k){
  return ok}
 function fill(r){
  F.forEach(([k,,t,u])=>{
-  if(t==="yn"){document.querySelectorAll("[data-k='"+k+"'] button").forEach(b=>b.setAttribute("aria-pressed",String(r[k]===b.dataset.v)))}
+  if(t==="note")return;
+  if(isBtn(t)){document.querySelectorAll("[data-k='"+k+"'] button").forEach(b=>b.setAttribute("aria-pressed",String(r[k]===b.dataset.v)))}
   else if(t==="dnum"){$("f-"+k).value=r[k]||"";const unit=r[k+"-unit"]||u[0];
    document.querySelectorAll("[data-k='"+k+"-unit'] button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===unit)))}
   else if(t==="calc"){setCalcField(k,r)}
   else{$("f-"+k).value=r[k]||(k==="rnum"?"R":"");if(VALID[k])$("f-"+k).closest(".f").classList.remove("err")}});
  $("complete").setAttribute("aria-pressed",String(r.complete==="y"));
  $("complete").textContent=r.complete==="y"?"✓ Complete":"Mark Complete";
- updatePicWarnings();
+ updatePicWarnings();applyTpVis();
 }
 function read(){
  const r={};
  F.forEach(([k,,t,u])=>{
-  if(t==="yn"){const p=document.querySelector("[data-k='"+k+"'] [aria-pressed='true']");r[k]=p?p.dataset.v:""}
+  if(t==="note")return;
+  if(isBtn(t)){const p=document.querySelector("[data-k='"+k+"'] [aria-pressed='true']");r[k]=p?p.dataset.v:""}
   else if(t==="dnum"){r[k]=$("f-"+k).value.trim();
    const p=document.querySelector("[data-k='"+k+"-unit'] [aria-pressed='true']");r[k+"-unit"]=p?p.dataset.v:u[0]}
   else if(t==="calc"){}
@@ -1467,6 +1522,7 @@ async function setCompleteNow(id,val){
 }
 let dupResolve=null;
 function askDup(r){
+ if(activeType==="tp"){$("dup-title").textContent="A Tool Prep report for tool "+(r.toolid||"")+" on line "+r.line+(r.project?" (project "+r.project+")":"")+" already exists. Save a duplicate?";$("dup-back").hidden=false;return new Promise(res=>{dupResolve=res})}
  $("dup-title").textContent="A run "+(r.rnum||"")+(r.equip?" · "+r.equip:"")+" for line "+r.line+(r.project?" (project "+r.project+")":"")+" already exists. Save a duplicate?";
  $("dup-back").hidden=false;
  return new Promise(res=>{dupResolve=res});
@@ -1482,7 +1538,8 @@ async function submit(){
   if(existing&&!canEdit(existing)){toast("You can only edit your own runs");return}
  }
  const r=read();
- if(r.line){
+ if(activeType==="tp"&&r.line&&hasPhoto(r.line,"prerun",r.equip,r.project))r.toolpic_tp="y";
+ if(r.line&&activeType!=="tp"){
   if(hasPhoto(r.line,"launcher","",r.project))r.lpic="y";
   if(hasPhoto(r.line,"receiver","",r.project))r.rpic="y";
  }
@@ -1490,6 +1547,10 @@ async function submit(){
  if(!validateField("project")){toast("Project doesn't match the required format");$("f-project").focus();return}
  if(r.line&&!validateField("line")){toast("Line ID doesn't match the required format");$("f-line").focus();return}
  if(r.rnum&&!validateField("rnum")){toast("Run No. doesn't match the required format");$("f-rnum").focus();return}
+ if(activeType==="tp"&&r.line&&r.toolid){
+  const d=arr.find(x=>x.id!==editId&&x.line===r.line&&(x.toolid||"")===r.toolid&&(x.project||"")===(r.project||""));
+  if(d&&!(await askDup(r)))return;
+ }
  if(r.line&&r.rnum){
   const dup=arr.find(x=>x.id!==editId&&x.line===r.line&&(x.equip||"")===(r.equip||"")&&(x.rnum||"")===r.rnum&&(x.project||"")===(r.project||""));
   if(dup&&!(await askDup(r)))return;
@@ -1516,7 +1577,7 @@ async function submit(){
   catch(e){toast("Saved locally — cloud sync failed")}
  }
  if(oldLine&&r.line&&oldLine!==r.line){
-  const used=runs.concat(clpRuns).some(x=>x.id!==r.id&&x.line===oldLine);
+  const used=runs.concat(clpRuns,tpRuns).some(x=>x.id!==r.id&&x.line===oldLine);
   if(used){if(photoCount(oldLine)||pendingPhotos.some(p=>p.line===oldLine))setTimeout(()=>toast("Photos stay on "+oldLine+" — other runs still use that Line ID"),1800)}
   else{const n=await moveLinePhotos(oldLine,r.line);if(n)setTimeout(()=>toast(n+" photo"+(n===1?"":"s")+" moved to "+r.line),1800)}
  }
@@ -1552,11 +1613,11 @@ async function deleteRunById(id){
 let curView="home";
 function setBar(v){
  curView=v;
- const label=activeType==="clp"?"CLP/GP":"ILI";
+ const label={ili:"ILI",clp:"CLP/GP",tp:"Tool Prep"}[activeType];
  let t="";
  if(v==="home")t='R<span class="brand-o"></span>RUN';
- else if(v==="list")t=label+" Runs";
- else if(v==="new")t=formReadonly?"Run details":(editId?"Edit "+label+" Run":"New "+label+" Run");
+ else if(v==="list")t=label+(activeType==="tp"?"":" Runs");
+ else if(v==="new")t=formReadonly?"Run details":(editId?"Edit "+label+(activeType==="tp"?"":" Run"):"New "+label+(activeType==="tp"?"":" Run"));
  else t="Photos";
  $("ab-title").innerHTML=t;
  $("ab-back").hidden=v==="home";
@@ -1595,16 +1656,17 @@ function goNew(){
 const ATTN=[
  ["incomplete","Incomplete runs",r=>r.complete!=="y"],
  ["nophoto","“Yes” without photo",r=>missingPics(r).length>0],
- ["red","Gauge plate RED",r=>(gaugeInfo(r)||{}).level==="red",true]
+ ["red","Gauge plate RED",r=>(gaugeInfo(r)||{}).level==="red","clp"],
+ ["notok","Items marked Not OK",r=>tpNotOk(r)>0,"tp"]
 ];
 function renderAttention(){
  const box=$("attn");if(!box)return;
  const rows=[];
- [["ili","ILI",runs],["clp","CLP/GP",clpRuns]].forEach(([type,name,arr])=>{
+ [["ili","ILI",runs],["clp","CLP/GP",clpRuns],["tp","Tool Prep",tpRuns]].forEach(([type,name,arr])=>{
   ATTN.forEach(([f,label,pred,clpOnly])=>{
-   if(clpOnly&&type!=="clp")return;
+   if(clpOnly&&type!==clpOnly)return;
    const n=arr.filter(pred).length;
-   if(n)rows.push("<button type='button' class='attn-row"+(f==="red"?" red":"")+"' data-type='"+type+"' data-f='"+f+"'><span>"+name+" · "+label+"</span><b>"+n+"</b></button>");
+   if(n)rows.push("<button type='button' class='attn-row"+(f==="red"||f==="notok"?" red":"")+"' data-type='"+type+"' data-f='"+f+"'><span>"+name+" · "+label+"</span><b>"+n+"</b></button>");
   });
  });
  box.hidden=!rows.length;
@@ -1625,9 +1687,10 @@ function updateCounts(){
  renderAttention();
  $("cnt-ili").textContent=String(runs.length);
  $("cnt-clp").textContent=String(clpRuns.length);
- const label=activeType==="clp"?"CLP/GP":"ILI";
- $("t-new").textContent="New "+label+" Run";
- $("t-list").innerHTML=label+" Runs (<span id='cnt'>"+String(activeRunsArr().length)+"</span>)";
+ $("cnt-tp").textContent=String(tpRuns.length);
+ const label={ili:"ILI",clp:"CLP/GP",tp:"Tool Prep"}[activeType];
+ $("t-new").textContent="New "+label+(activeType==="tp"?"":" Run");
+ $("t-list").innerHTML=label+(activeType==="tp"?"":" Runs")+" (<span id='cnt'>"+String(activeRunsArr().length)+"</span>)";
 }
 function enterSection(type){
  activeType=type;
@@ -1647,6 +1710,7 @@ $("t-list").onclick=()=>show("list");
 $("t-photos").onclick=()=>show("photos");
 $("home-ili").onclick=()=>{listFilter=null;enterSection("ili")};
 $("home-clp").onclick=()=>{listFilter=null;enterSection("clp")};
+$("home-tp").onclick=()=>{listFilter=null;enterSection("tp")};
 $("attn").onclick=e=>{const b=e.target.closest(".attn-row");if(!b)return;listFilter={type:b.dataset.type,f:b.dataset.f};enterSection(b.dataset.type)};
 $("home-photos").onclick=()=>show("photos");
 $("pq").oninput=renderPhotoLines;
@@ -1736,7 +1800,7 @@ function renderList(){
  L.innerHTML=res.map(r=>{const dr=r.date_on?esc(r.date_on)+(r.date_off&&r.date_off!==r.date_on?" – "+esc(r.date_off):""):"";
   const editable=canEdit(r);
   const miss=missingPics(r);
-  return "<div class='item' data-id='"+r.id+"'><div class='item-del' data-id='"+r.id+"'>Delete</div><div class='item-body"+(r.complete==="y"?" complete":" incomplete")+(editable?"":" readonly")+"' data-id='"+r.id+"'>"+(r.line?photoBtnHtml(r.line):"")+"<b>"+esc(r.project)+"</b> "+esc(r.line)+(r.equip?" · "+esc(r.equip):"")+(r.complete==="y"?" <span class='badge-ok'>Complete</span>":" <span class='badge-no'>Incomplete</span>")+(editable?"":" <span class='badge-lock'>🔒 View only</span>")+"<small>"+esc(r.client)+(dr?" · "+dr:"")+(r.operator?" · "+esc(r.operator):"")+"</small><small>"+(r.dist?esc(r.dist)+" m":"")+(r.data?" · "+esc(r.data)+" "+esc(r["data-unit"]||"GB"):"")+"</small>"+(activeType==="clp"&&gaugeInfo(r)?"<small class='gauge-line gauge-"+gaugeInfo(r).level+"'>Gauge plate: "+esc(gaugeInfo(r).line)+"</small>":"")+(miss.length?"<small class='warn-line'>⚠ No "+miss.map(esc).join(", ")+" photo"+(miss.length>1?"s":"")+"</small>":"")+"</div></div>"}).join("")}
+  return "<div class='item' data-id='"+r.id+"'><div class='item-del' data-id='"+r.id+"'>Delete</div><div class='item-body"+(r.complete==="y"?" complete":" incomplete")+(editable?"":" readonly")+"' data-id='"+r.id+"'>"+(r.line?photoBtnHtml(r.line):"")+"<b>"+esc(r.project)+"</b> "+esc(r.line)+(r.equip?" · "+esc(r.equip):"")+(r.complete==="y"?" <span class='badge-ok'>Complete</span>":" <span class='badge-no'>Incomplete</span>")+(editable?"":" <span class='badge-lock'>🔒 View only</span>")+"<small>"+esc(r.client)+(dr?" · "+dr:"")+(r.operator?" · "+esc(r.operator):"")+"</small><small>"+(activeType==="tp"?esc(r.toolid||"")+(r.tpdate?" · "+esc(r.tpdate):"")+(tpNotOk(r)?" · "+tpNotOk(r)+" Not OK":""):(r.dist?esc(r.dist)+" m":"")+(r.data?" · "+esc(r.data)+" "+esc(r["data-unit"]||"GB"):""))+"</small>"+(activeType==="clp"&&gaugeInfo(r)?"<small class='gauge-line gauge-"+gaugeInfo(r).level+"'>Gauge plate: "+esc(gaugeInfo(r).line)+"</small>":"")+(miss.length?"<small class='warn-line'>⚠ No "+miss.map(esc).join(", ")+" photo"+(miss.length>1?"s":"")+"</small>":"")+"</div></div>"}).join("")}
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function shareText(){
  const r=read();
@@ -1744,7 +1808,8 @@ function shareText(){
  F.forEach(([k,l,t,u])=>{
   if(t==="dnum"){if(r[k])lines.push(l+": "+r[k]+" "+(r[k+"-unit"]||u[0]))}
   else if(t==="num"){if(r[k])lines.push(l+": "+r[k]+(u?" "+u:""))}
-  else if(t==="yn"){if(r[k])lines.push(l+": "+(r[k]==="y"?"Yes":"No"))}
+  else if(t==="note"){}
+  else if(isBtn(t)){if(r[k]){const o=BTN_OPTS[t].find(x=>x[0]===r[k]);lines.push(l+": "+(o?o[1]:r[k]))}}
   else if(t==="calc"){const d=calcText(k,r);if(d!=="—")lines.push(l+": "+d+(k==="avgspeed"&&speedOverExpected(r)?" ⚠ above expected":"")+(k==="gauge"?({red:" 🔴",orange:" 🟠",green:" 🟢"}[(gaugeInfo(r)||{}).level]||""):""))}
   else if(r[k])lines.push(l+": "+r[k]);
  });
@@ -1839,7 +1904,7 @@ $("list").onclick=e=>{
  $("save").hidden=formReadonly;
  if(!formReadonly)$("save").textContent="Save Changes";
  $("delete").hidden=formReadonly;
- $("rerun").hidden=false;
+ $("rerun").hidden=activeType==="tp";
  show("new")};
 const XLSX_COLUMNS_ILI=[
  ["Project Number","project","text"],["Client","client","text"],["Line ID","line","text"],["Run No.","rnum","text"],
@@ -1861,7 +1926,20 @@ const XLSX_COLUMNS_CLP=[
  ["Receiver Picture","rpic","yn"],["Tool Pictures Post-Run","toolpic_run","yn"],
  ["Notes","notes","text"],["Complete","complete","yn"]
 ];
+function exportTp(){
+ if(!tpRuns.length){toast("No Tool Prep reports to export yet");return}
+ const cols=[];TP_G.forEach(g=>g[1].forEach(f=>{if(f[2]!=="note")cols.push([(g[0]==="Project"?"":g[0].split(" ")[0]+" ")+f[1],f])}));
+ const header=cols.map(c=>c[0]).concat(["Not OK Items"]);
+ const rows=tpRuns.map(r=>cols.map(([,f])=>{const k=f[0],t=f[2];
+  if(isBtn(t)){const o=BTN_OPTS[t].find(x=>x[0]===r[k]);return o?o[1]:""}
+  if(t==="num"){const n=parseNum(r[k]);return isFinite(n)?n:""}
+  return r[k]||""}).concat([tpNotOk(r)]));
+ const ws=XLSX.utils.aoa_to_sheet([header,...rows]);ws["!cols"]=header.map(()=>({wch:16}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Tool Prep");
+ XLSX.writeFile(wb,"RORUN_ToolPrep_export_"+new Date().toISOString().slice(0,10)+".xlsx");
+}
 function exportXlsx(){
+ if(activeType==="tp")return exportTp();
  const arr=activeRunsArr();
  if(!arr.length){toast("No runs to export yet");return}
  const isClp=activeType==="clp";
@@ -2001,15 +2079,15 @@ async function buildLineReport(line,onProgress,opts){
  if(who)T(who,PW-M,y+10.5,{size:8.5,color:MUTE,align:"right"});
  y+=21;rule(y,BLUE,0.6);y+=6;
 
- const sets=[["ili","ILI",runs,ILI_G],["clp","CLP/GP",clpRuns,CLP_G]];
+ const sets=[["ili","ILI",runs,ILI_G],["clp","CLP/GP",clpRuns,CLP_G],["tp","Tool Prep",tpRuns,TP_G]];
  const repItems=sortItems(opts&&opts.items?opts.items:allItems(line));
  const techSet=new Set(repItems.filter(x=>TECH_KINDS.has(x.kind)&&x.tech).map(x=>x.tech));
  const byTech=!!(opts&&opts.items&&techSet.size);
  const listFor=arr=>arr.filter(r=>r.line===line&&(!byTech||techSet.has(r.equip))).sort((a,b)=>(a.ts||0)-(b.ts||0));
- const nIli=listFor(runs).length,nClp=listFor(clpRuns).length;
+ const nIli=listFor(runs).length,nClp=listFor(clpRuns).length,nTp=listFor(tpRuns).length;
  const nPh=repItems.length;
- if(!nIli&&!nClp&&!nPh)return null;
- T(isPrj(line)?"Photos: "+nPh:"ILI runs: "+nIli+"    CLP/GP runs: "+nClp+"    Photos: "+nPh,M,y,{size:9,color:MUTE});y+=(opts&&opts.items?4.5:7);
+ if(!nIli&&!nClp&&!nTp&&!nPh)return null;
+ T(isPrj(line)?"Photos: "+nPh:"ILI runs: "+nIli+"    CLP/GP runs: "+nClp+"    Tool Prep: "+nTp+"    Photos: "+nPh,M,y,{size:9,color:MUTE});y+=(opts&&opts.items?4.5:7);
  if(opts&&opts.items){T("Report built from "+nPh+" selected photo"+(nPh===1?"":"s")+(byTech?" — runs limited to: "+Array.from(techSet).join(", "):""),M,y,{size:8.5,color:MUTE});y+=6}
 
  if(!isPrj(line)){
@@ -2020,7 +2098,8 @@ async function buildLineReport(line,onProgress,opts){
   wrap(rd.parts.join("   →   "),CW,8.5).forEach(ln=>{T(ln,M,y,{size:8.5,color:MUTE});y+=4});y+=2;
  }
  const valueOf=(k,t,u,r)=>{
-  if(t==="yn")return r[k]==="y"?"Yes":r[k]==="n"?"No":"";
+  if(t==="note")return "";
+  if(BTN_OPTS[t]){const o=BTN_OPTS[t].find(x=>x[0]===r[k]);return o?o[1]:""}
   if(t==="num")return r[k]?r[k]+(u?" "+u:""):"";
   if(t==="dnum")return r[k]?r[k]+" "+(r[k+"-unit"]||u[0]):"";
   if(t==="calc"){const c=calcText(k,r);return c==="—"?"":c}
@@ -2035,16 +2114,16 @@ async function buildLineReport(line,onProgress,opts){
     await ensure(60);
     // title bar
     ctx.fillStyle=PANEL;ctx.fillRect(M*MM,y*MM,CW*MM,9*MM);
-    T(label+" RUN"+(r.rnum?"   "+r.rnum:"")+(r.equip?"   ·   "+r.equip:""),M+3,y+6.2,{size:11,bold:true});
+    T((type==="tp"?"TOOL PREPARATION":label+" RUN")+(r.rnum?"   "+r.rnum:"")+(r.equip?"   ·   "+r.equip:""),M+3,y+6.2,{size:11,bold:true});
     T(r.complete==="y"?"Complete":"Incomplete",PW-M-3,y+6,{size:9,bold:true,color:r.complete==="y"?OK:NO,align:"right"});
     y+=13;
-    const dr=r.date_on?r.date_on+(r.date_off&&r.date_off!==r.date_on?" – "+r.date_off:""):"";
-    const meta=[r.project?"Project "+r.project:"",r.client||"",r.operator||"",dr].filter(Boolean).join("   |   ");
+    const dr=type==="tp"?(r.tpdate||""):r.date_on?r.date_on+(r.date_off&&r.date_off!==r.date_on?" – "+r.date_off:""):"";
+    const meta=[r.project?"Project "+r.project:"",r.client||"",r.operator||"",type==="tp"&&r.toolid?"Tool "+r.toolid:"",dr].filter(Boolean).join("   |   ");
     T(meta,M,y,{size:8.5,color:MUTE,maxW:CW});y+=6;
     for(const [gname,fields] of groups){
      const items=[];
      fields.forEach(([k,l,t,u])=>{
-      if(["project","client","line","rnum","equip","operator","date_on","date_off","notes","ilitools"].includes(k))return;
+      if(["project","client","line","rnum","equip","operator","date_on","date_off","notes","ilitools","tpdate","tpmode"].includes(k))return;
       let v=valueOf(k,t,u,r);
       if(k==="launched"&&r.launched)v=(r.date_on?r.date_on+"  ":"")+r.launched;
       if(k==="received"&&r.received)v=(r.date_off?r.date_off+"  ":"")+r.received;
@@ -2056,7 +2135,7 @@ async function buildLineReport(line,onProgress,opts){
        gi.items.forEach(it=>items.push(["Gauge "+it.name.split(" · ")[0],it.lim+" mm: "+sgn(it.margin)+" mm · "+(it.margin<0?"NO PASS":it.level.toUpperCase()),{red:NO,orange:WARM,green:OK}[it.level]]));
        return;
       }
-      items.push([l,v,gi?{red:NO,orange:WARM,green:OK}[gi.level]:null]);
+      items.push([l,v,gi?{red:NO,orange:WARM,green:OK}[gi.level]:(r[k]==="nok"?NO:null)]);
      });
      if(!items.length)continue;
      await ensure(14);
