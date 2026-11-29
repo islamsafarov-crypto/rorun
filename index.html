@@ -331,6 +331,15 @@ body.has-selbar{padding-bottom:84px}
   <button type="button" class="cancel" id="del-cancel">Cancel</button>
  </div>
 </div>
+<div class="sheet-back" id="tp-pick-back" hidden>
+ <div class="sheet">
+  <div class="grabber"></div>
+  <h3>Fill from Tool Prep</h3>
+  <div class="me-info" id="tp-pick-info"></div>
+  <div id="tp-pick-list" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+  <button type="button" class="cancel" id="tp-pick-cancel">Cancel</button>
+ </div>
+</div>
 <div class="sheet-back" id="rep-back" hidden>
  <div class="sheet">
   <div class="grabber"></div>
@@ -377,7 +386,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v32";
+const APP_VERSION="v33";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -1650,8 +1659,40 @@ function goNew(){
  $("save").textContent="Save Run";
  $("delete").hidden=true;
  fill(lastDefaults());
+ addTpPickBtn();
  show("new");
 }
+function addTpPickBtn(){
+ if(activeType==="tp"||!tpRuns.length)return;
+ const b=document.createElement("button");b.type="button";b.id="from-tp";
+ b.style.cssText="width:100%;justify-content:center;font-weight:600;margin:0 0 10px";
+ b.textContent="Fill from Tool Prep";
+ b.onclick=openTpPick;
+ const f=$("form");f.insertBefore(b,f.firstChild);
+}
+function openTpPick(){
+ const typed=($("f-line")&&$("f-line").value||"").trim().toUpperCase();
+ let list=tpRuns.slice().sort((a,c)=>(c.ts||0)-(a.ts||0));
+ const match=typed?list.filter(r=>(r.line||"").toUpperCase()===typed):[];
+ if(match.length)list=match;
+ $("tp-pick-info").textContent=match.length?"Tool Prep reports for line "+typed:"Choose a Tool Prep report";
+ $("tp-pick-list").innerHTML=list.map(r=>"<button type='button' data-id='"+esc(r.id)+"' style='justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start'><b>"+esc(r.project||"")+" "+esc(r.line||"")+"</b><small>"+esc(r.toolid||"")+(r.equip?" · "+esc(r.equip):"")+(r.tpdate?" · "+esc(r.tpdate):"")+(r.operator?" · "+esc(r.operator):"")+"</small></button>").join("");
+ $("tp-pick-back").hidden=false;
+}
+function applyTpToForm(r){
+ ["project","client","line","equip","toolid","operator"].forEach(k=>{
+  const el=$("f-"+k);if(!el||!r[k])return;
+  el.value=r[k];
+  if(el.tagName==="SELECT"&&el.value!==r[k])return;
+  el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+ updatePicWarnings();
+ toast("Filled from Tool Prep: "+(r.line||"")+(r.toolid?" · "+r.toolid:""));
+}
+$("tp-pick-cancel").onclick=()=>{$("tp-pick-back").hidden=true};
+$("tp-pick-back").onclick=e=>{if(e.target===$("tp-pick-back"))$("tp-pick-back").hidden=true};
+$("tp-pick-list").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;
+ const r=tpRuns.find(x=>x.id===b.dataset.id);$("tp-pick-back").hidden=true;if(r)applyTpToForm(r)};
 const ATTN=[
  ["incomplete","Incomplete runs",r=>r.complete!=="y"],
  ["nophoto","“Yes” without photo",r=>missingPics(r).length>0],
