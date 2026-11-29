@@ -1,4 +1,4 @@
-const CACHE = "rorun-shell-v30";
+const CACHE = "rorun-shell-v31";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

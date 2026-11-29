@@ -377,7 +377,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v30";
+const APP_VERSION="v31";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -1373,6 +1373,7 @@ function build(){
  $("save").onclick=submit;
  $("share").onclick=openShare;
  $("formpdf").onclick=()=>{
+  if(activeType==="tp"){makeTpReport($("formpdf"),"📄 PDF");return}
   const l=formLine();
   if(!VALID.line.re.test(l)){toast("Enter a valid Line ID first");return}
   makeReport(l,$("formpdf"),"📄 PDF");
@@ -2234,6 +2235,111 @@ $("rep-open").onclick=()=>{
  const w=window.open(reportUrl,"_blank");
  if(!w){const a=document.createElement("a");a.href=reportUrl;a.download=reportFile.name;document.body.appendChild(a);a.click();a.remove()}
 };
+/* ---------- Tool Prep PDF: mirrors the original ROSEN "Tool Preparation Report - Site" form ---------- */
+async function buildTpPdf(r){
+ const PXW=1400,PXH=1980,MM=PXW/210,PW=210,PH=297,M=14,CW=PW-2*M;
+ const INK="#1e2832",MUTE="#6e7882",OKC="#1f8f5f",NOC="#c0463e",NAC="#5a6670",RULE="#9aa6b0";
+ const FONT='"Helvetica Neue",Helvetica,Arial,sans-serif';
+ const pages=[];let cv,ctx,y,pageNo=0,texts=[];
+ const pt=v=>v*0.3528*MM;
+ const font=(s,b)=>{ctx.font=(b?"700 ":"400 ")+pt(s)+"px "+FONT};
+ function T(t,x,yy,o){o=o||{};font(o.size||9,o.bold);ctx.fillStyle=o.color||INK;ctx.textAlign=o.align||"left";ctx.textBaseline="alphabetic";
+  t=String(t==null?"":t);if(o.maxW){while(t.length>1&&ctx.measureText(t).width>o.maxW*MM)t=t.slice(0,-1)}
+  texts.push({t,x:x*MM,y:yy*MM,s:pt(o.size||9),w:ctx.measureText(t).width,a:o.align||"left",b:!!o.bold});ctx.fillText(t,x*MM,yy*MM)}
+ function line(x1,y1,x2,y2,c,w,dash){ctx.strokeStyle=c||RULE;ctx.lineWidth=(w||0.25)*MM;ctx.setLineDash(dash?[0.6*MM,0.9*MM]:[]);ctx.beginPath();ctx.moveTo(x1*MM,y1*MM);ctx.lineTo(x2*MM,y2*MM);ctx.stroke();ctx.setLineDash([])}
+ function wrap(text,maxW,size,bold){font(size,bold);const out=[];String(text).split(/\r?\n/).forEach(p=>{const ws=p.split(/\s+/).filter(Boolean);let cur="";if(!ws.length){out.push("");return}ws.forEach(w=>{const tl=cur?cur+" "+w:w;if(ctx.measureText(tl).width>maxW*MM&&cur){out.push(cur);cur=w}else cur=tl});out.push(cur)});return out}
+ async function finish(){if(!cv)return;
+  T("RORUN  ·  Tool Preparation Report - Site  ·  "+(r.line||"")+(r.toolid?"  ·  Tool "+r.toolid:"")+"  ·  Page "+pageNo,PW/2,PH-8,{size:7.5,color:MUTE,align:"center"});
+  const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",0.86));
+  pages.push({jpeg:new Uint8Array(await blob.arrayBuffer()),w:PXW,h:PXH,texts});cv=null;texts=[]}
+ async function newPage(){await finish();pageNo++;cv=document.createElement("canvas");cv.width=PXW;cv.height=PXH;ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,PXW,PXH);y=M+4;texts=[]}
+ const need=h=>{if(y+h>PH-16)return newPage()};
+ function box(x,yy,w,label,state,col){ // option chip
+  const h=5;ctx.lineWidth=0.3*MM;ctx.strokeStyle=state?col:RULE;
+  ctx.fillStyle=state?col:"#fff";ctx.beginPath();ctx.roundRect(x*MM,(yy-3.7)*MM,w*MM,h*MM,1*MM);ctx.fill();ctx.stroke();
+  T(label,x+w/2,yy,{size:8,bold:state,color:state?"#fff":MUTE,align:"center"})}
+ const OPT={ck:[["ok","OK",OKC],["nok","Not OK",NOC],["na","N.A.",NAC]],ckb:[["ok","OK",OKC],["nok","Not OK",NOC]],cka:[["ok","OK",OKC],["na","N.A.",NAC]],yn:[["y","Yes",OKC],["n","No",NOC]],mode:[["batt","Battery install & onsite check only",NAC],["full","Complete onsite preparation",NAC]]};
+ function sec(t,big){need(big?14:11);y+=big?3.5:2.2;if(big){ctx.fillStyle="#e6edf4";ctx.fillRect(M*MM,(y-4.6)*MM,CW*MM,7*MM)}T(t,M+(big?2:0),y,{size:big?10.5:9.5,bold:true,color:big?INK:"#0073bc"});y+=big?5.5:4.4;if(!big)line(M,y-3.2,PW-M,y-3.2,RULE,0.25)}
+ function chk(label,type,key){ // label ..... chips
+  const o=OPT[type];const w=type==="mode"?0:15;const total=o.length*(w+2);const x0=PW-M-total;
+  const ls=wrap(label,x0-M-4,9,false);need(ls.length*4.2+3);
+  ls.forEach((l,i)=>T(l,M+1,y+i*4.2,{size:9}));
+  const lastW=0;font(9);const lw=ctx.measureText(ls[ls.length-1]).width/MM;
+  line(M+1+lw+1,y+(ls.length-1)*4.2,x0-2,y+(ls.length-1)*4.2,"#c9d3dc",0.2,true);
+  o.forEach((op,i)=>box(x0+i*(w+2),y+(ls.length-1)*4.2,w,op[1],r[key]===op[0],op[2]));
+  y+=ls.length*4.2+1.5}
+ function field(label,val,x,w){T(label,x,y,{size:8.5,color:MUTE});const lx=x+ctx.measureText(label).width/MM+2;
+  line(lx,y+0.8,x+w,y+0.8,RULE,0.25);T(val==null||val===""?"":val,lx+1,y-0.2,{size:9,bold:true,maxW:x+w-lx-1})}
+ // ---- page 1
+ await newPage();
+ T("TOOL PREPARATION REPORT - SITE",M,y+4,{size:15,bold:true});y+=9;
+ T("(FIO -> SOP-FTES)",M,y,{size:9,color:MUTE});y+=5;line(M,y,PW-M,y,INK,0.5);y+=1;
+ sec("PROJECT INFORMATION",true);
+ [["Client:",r.client],["Project Number:",r.project],["ROSEN Lineshort:",r.line],["Tool Name:",r.toolid],["Technology:",r.equip],["Tool Preparation Date:",r.tpdate],["Name of Tool Operator:",r.operator]].forEach(([l,v])=>{
+  T(l,M+1,y,{size:9});line(M+44,y+0.8,PW-M,y+0.8,RULE,0.25);T(v||"",M+46,y-0.2,{size:9.5,bold:true});y+=5.8});
+ y+=1;
+ {const bw=(CW-2)/2;OPT.mode.forEach((op,i)=>box(M+i*(bw+2),y+1,bw,op[1],r.tpmode===op[0],"#0073bc"));y+=7}
+ const batt=r.tpmode==="batt";
+ if(batt){need(10);T("Mechanical preparation (Section 1) not performed - battery installation & onsite check only.",M+1,y+3,{size:8.5,color:MUTE});y+=8}
+ const secs={};TP_G.forEach(g=>secs[g[0].split(" ")[0]]=g);
+ const mech=!batt;
+ if(mech){
+  sec("SECTION 1 - TOOL MECHANICAL PREPARATION",true);
+  sec("SECTION 1.1 - Transport Damages");chk("Transport damages?","yn","dmg");
+  if(r.dmg==="y"){const ls=wrap("If yes, please comment: "+(r.dmg_c||""),CW-4,9,false);need(ls.length*4.2+2);ls.forEach(l=>{T(l,M+1,y,{size:9,bold:true});y+=4.2});y+=1.5}
+  sec("SECTION 1.2 - ODO Wheel System");chk("Inspect ODO Wheel System on completeness, wear and functionality.","ck","odo");
+  need(14);for(let i=1;i<=3;i++){const x=M+1+(i-1)*(CW/3);T("Odo "+i+":",x,y,{size:9,bold:true});T("a) "+(r["odo"+i+"a"]||"_____")+" Ø mm",x+13,y,{size:9});T("b) "+(r["odo"+i+"b"]||"_____")+" Ø mm",x+13,y+4.6,{size:9})}y+=11;
+  sec("SECTION 1.3 - PU/PE and Support Wheels");
+  chk("Inspect Support Wheels for damage, wear and lose or missing hardware.","ck","sw");
+  chk("PU type and position according to TPS?","ck","pu_tps");
+  chk("Inspect PU/PE for proper installation, damage and lose or missing hardware.","ck","pu_inst");
+  need(26);for(let rw=0;rw<4;rw++){for(let c=0;c<3;c++){const n=rw*3+c+1,x=M+1+c*(CW/3);
+   T(n+"",x,y,{size:8.5,bold:true,color:MUTE});T(r["pu"+n+"_t"]||"—",x+5,y,{size:9,maxW:24});T((r["pu"+n+"_d"]||"____")+" Ø mm",x+31,y,{size:9})}y+=5}
+  T("From Front to Rear.",M+1,y,{size:8,color:MUTE});y+=3;
+  sec("SECTION 1.4 - Joints and Connecting Links");chk("Inspect Joints and/or Connecting Links for damage, lose or missing hardware.","ck","joints");
+  sec("SECTION 1.5 - Brushes, Sensors, Wiring and Slider");
+  chk("Inspect Brushes for damage and wear.","ck","brushes");chk("Inspect Sensors for damage and wear.","ck","sensors");chk("Inspect Wiring for damage and looming.","ck","wiring");chk("Inspect Slider for damage and wear.","ck","slider");
+  sec("SECTION 1.6 - Yoke, Sensoring, Caliper assemblies");
+  chk("Inspect Yoke assemblies for damage, missing/broken springs, damaged yoke stops.","ck","yoke");chk("Inspect Sensoring assemblies.","ck","sensoring");chk("Inspect Caliper assemblies.","ck","caliper");chk("Other","ck","other_m");
+  await newPage();
+  sec("SECTION 1.7 - PRVs and N2 Filling ports");chk("Inspect all pressure relieve valves (PRVs).","ck","prv");chk("Inspect all accessible N2 Filling ports.","ck","n2");
+  sec("SECTION 1.8 - Speed Control Unit");chk("Inspect speed control unit for damage and missing or lose hardware.","ck","scu");
+  sec("SECTION 1.9 - Magnet Test");chk("Magnet test performed and within expected values and below 5% deviation?","ck","magnet");
+  sec("SECTION 1.10 - Segment Measurements");
+  ["Measurement of segment (circumference) max. OD with measuring tape","MFL: front brushes,","Geometry tool: top of sensor carrier,","UCD: front carrier slider","Calculate Diameter and enter value(s)"].forEach(l=>{T(l,M+1,y,{size:8.5,color:MUTE});y+=4.1});
+  y+=1;need(14);for(let rw=0;rw<2;rw++){for(let c=0;c<3;c++){const n=rw*3+c+1;T("Segment "+n+": "+(r["seg"+n]||"_______")+" Ø mm",M+1+c*(CW/3),y,{size:9})}y+=5.2}
+  y+=1;
+ }else await newPage();
+ sec("SECTION 2 - TOOL ELECTRONIC PREPARATION",true);
+ sec("SECTION 2.1 - Adjustment");
+ chk("ODO-Dipper","ck","adj_odo");chk("XGP/BMD Sensors","ck","adj_xgp");chk("Speed Control Unit (ASC)","ck","adj_asc");chk("Gyro (Body to Pig)","ck","adj_gyro");
+ sec("SECTION 2.2 - System Controller, Gyro & Speed Control Test");
+ chk("Check System Controller.","ck","sysctl");chk("Check Gyro.","ck","gyro");chk("Check Speed Control functionality.","ck","speedfn");chk("Check Sensors (create PDF for Emat or UCD sensor test).","ck","sensfn");
+ sec("SECTION 2.3 - Battery Info");
+ chk("Provide consumption calculation (RSD-CoCA) PDF print out.","ckb","coca");chk("Functionality of each Battery Pack.","cka","battfn");
+ sec("SECTION 2.4 - Transmitter");
+ chk("Check transmitter for proper operation.","ck","txop");
+ T("Transmitting mode set to",M+1,y,{size:9});line(M+42,y+0.8,M+90,y+0.8,RULE,0.25);T(r.txmode||"",M+44,y-0.2,{size:9.5,bold:true});y+=6;
+ sec("SECTION 3 - GENERAL",true);
+ chk("Dry test performed/checked?","ck","drytest");
+ chk("Did you perform two full rotation checks if all parts and bolts are installed and secured as required?","yn","rot2");
+ chk("Tool pictures taken (front, back, side view of each segment)?","yn","toolpic_tp");
+ chk("All End-Test DATA forwarded to responsible Tool-Lead /FTES?","ckb","endtest");
+ {const ls=wrap("Comments/Remarks: "+(r.notes||""),CW-2,9,false);need(ls.length*4.2+2);ls.forEach(l=>{T(l,M+1,y,{size:9,bold:!!r.notes});y+=4.2})}
+ await finish();
+ return makePdf(pages);
+}
+async function makeTpReport(btn,label){
+ btn.disabled=true;btn.textContent="PDF…";
+ try{
+  const r=read();
+  const blob=await buildTpPdf(r);
+  reportFile=new File([blob],"RORUN_ToolPrep_"+(r.line||"line")+"_"+(r.toolid||"tool").replace(/[^\w-]+/g,"_")+"_"+today()+".pdf",{type:"application/pdf"});
+  $("rep-info").textContent=reportFile.name+" · "+(reportFile.size/1048576).toFixed(1)+" MB";
+  $("rep-back").hidden=false;
+ }catch(e){toast("Could not build the PDF ("+((e&&(e.name||e.message))||"error")+")")}
+ finally{btn.disabled=false;btn.textContent=label}
+}
 async function makeReport(line,btn,label,opts){
  if(!line)return;
  btn.disabled=true;btn.textContent="PDF…";
