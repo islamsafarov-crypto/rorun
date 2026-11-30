@@ -34,13 +34,13 @@ nav button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);bord
 .ab-title .brand-o{border-color:#fff}
 .brand-o{display:inline-block;width:.74em;height:.74em;border-radius:50%;border:.15em solid currentColor;position:relative;margin:0 .01em;box-sizing:border-box;flex:none}
 .brand-o::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-42%,-50%);width:0;height:0;border-style:solid;border-width:.15em 0 .15em .24em;border-color:transparent transparent transparent #d7182f}
-.home-grid{display:grid;gap:14px;margin-top:6px}
-.home-foot{display:grid;grid-template-columns:1fr minmax(0,140px) 1fr;align-items:end;margin-top:34px;column-gap:8px}
+.home-grid{display:grid;gap:10px;margin-top:6px}
+.home-foot{display:grid;grid-template-columns:1fr minmax(0,140px) 1fr;align-items:end;margin-top:18px;column-gap:8px}
 .home-ver{color:var(--mute);font-size:12px;opacity:.8;align-self:end}
 .home-logo{display:block;width:100%;margin:0;opacity:.55;filter:brightness(0) invert(1)}
-.home-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:158px;padding:24px 14px;border:0;background:var(--card);color:var(--ink);border-radius:8px;font:inherit}
-.home-glyph{width:58px;height:58px;fill:#fff;display:block}
-.home-label{font-size:21px;font-weight:700}
+.home-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 14px;border:0;background:var(--card);color:var(--ink);border-radius:8px;font:inherit}
+.home-glyph{width:42px;height:42px;fill:#fff;display:block}
+.home-label{font-size:19px;font-weight:700}
 .home-count{position:absolute;top:10px;right:10px;min-width:28px;text-align:center;background:var(--acc);color:var(--acc-ink);border-radius:4px;padding:3px 8px;font-size:13px;font-weight:700}
 .me-info{padding:2px 4px 12px;font-size:14px;color:var(--ink);word-break:break-all}
 fieldset{border:1px solid var(--line);background:var(--card);border-radius:8px;margin:0 0 12px;padding:8px 14px 14px}
@@ -386,7 +386,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v33";
+const APP_VERSION="v34";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
