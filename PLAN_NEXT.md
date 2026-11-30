@@ -69,7 +69,7 @@ Gauge thresholds (2/5 mm) are in `GAUGE` in index.html; Islam will confirm with 
 
 
 ---
-# HANDOFF для новой сессии (v33, 2026-11-30)
+# HANDOFF для новой сессии (v34, 2026-11-30)
 
 Владелец: Islam Safarov, говорит по-русски; интерфейс приложения, презентации и формы — на английском.
 Просьбы формулирует коротко: "не самовольничай" — делать ровно то, что просит, ничего не скрывать и не добавлять от себя.
@@ -86,6 +86,7 @@ Gauge thresholds (2/5 mm) are in `GAUGE` in index.html; Islam will confirm with 
 - v30: тип записи Tool Prep (`tpRuns`, схема `TP_G`, форма по ROSEN "Tool Preparation Report - Site").
 - v31–v32: отдельный PDF Tool Prep (`buildTpPdf`) один в один по структуре оригинала (2 страницы, все пункты всегда); ничего не скрывается по режиму "battery only".
 - v33: кнопка "Fill from Tool Prep" в новом ILI/CLP прогоне (подтягивает project, client, line, equip, toolid, operator; фото связаны по line+project).
+- v34: главный экран компактнее — плитки ниже (158→92 px, иконка 58→42, подпись 21→19, зазор 14→10), отступ над логотипом ROSEN 34→18 px; всё (плитки, Needs attention, логотип, версия) помещается на один экран iPhone.
 
 ## Правила работы
 - Схемы `ILI_G`/`CLP_G`/`TP_G`; поля кнопок через `BTN_OPTS`; PDF по линии — `buildLineReport`, PDF Tool Prep — `buildTpPdf`.
