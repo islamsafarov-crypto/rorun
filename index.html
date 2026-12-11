@@ -386,7 +386,7 @@ body.has-selbar{padding-bottom:84px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
-const APP_VERSION="v34";
+const APP_VERSION="v35";
 window.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("app-ver");if(v)v.textContent="RORUN "+APP_VERSION;const h=document.getElementById("home-ver");if(h)h.textContent=APP_VERSION});
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -649,8 +649,10 @@ function lineReadiness(line){
  Object.keys(latest).forEach(t=>{const x=gaugeInfo(latest[t]);if(x&&(!g||rank[x.level]>rank[g.level]))g=x});
  const done=clp.length>0&&clp.every(r=>r.complete==="y");
  let level,label;
+ const hasGP=clp.some(r=>r.equip==="GP");
  if(!clp.length){level="none";label="No CLP/GP run yet"}
  else if(g&&g.level==="red"){level="red";label=g.margin<0?"Tool will not pass":"Close to ILI limit"}
+ else if(!hasGP){level="orange";label="No gauge plate (GP) run yet"}
  else if(!g){level="orange";label="Gauge plate data missing"}
  else if(g.level==="orange"){level="orange";label="Check gauge plate"}
  else if(!done){level="orange";label="CLP/GP run incomplete"}
@@ -1247,6 +1249,7 @@ function gaugeTargets(r){
  return isFinite(man)?[{name:"ILI Min ID",lim:man,manual:true}]:out;
 }
 function gaugeInfo(r){
+ if(!r||r.equip!=="GP")return null; // only a Gauge Plate (GP) run counts as a gauge plate run
  const post=parseNum(r&&r.minid);
  if(!isFinite(post))return null;
  const rank={green:0,orange:1,red:2};
@@ -1342,6 +1345,12 @@ function fieldInner(k,l,t,u){
  if(VALID[k])h+="<div class='hint'>"+VALID[k].hint+"</div>";
  if(k==="toolid")h+="<div class='hint'>Use CAPITAL letters only (e.g. MFLC-12)</div>";
  return h;
+}
+const GP_ONLY=["minid","ilimin","ilitools","iddiff","gauge"];
+function applyGpVis(){
+ if(activeType!=="clp"||!$("form")||!$("f-equip"))return;
+ const gp=$("f-equip").value==="GP";
+ GP_ONLY.forEach(k=>{const el=$("f-"+k),w=el&&el.closest(".f");if(w)w.hidden=!gp});
 }
 function btnVal(k){const p=document.querySelector("#form [data-k='"+k+"'] [aria-pressed='true']");return p?p.dataset.v:""}
 function applyTpVis(){
@@ -1459,6 +1468,7 @@ function initFormListeners(){
   const k=e.target.id&&e.target.id.startsWith("f-")?e.target.id.slice(2):null;
   if(k&&isSug(k))setTimeout(()=>hideSuggestions(k),200);
   if(k==="line")syncPicFromLine(e.target.value)});
+ f.addEventListener("change",e=>{if(e.target.id==="f-equip"){applyGpVis();refreshCalcFields()}});
  f.addEventListener("input",e=>{
   if(formReadonly)return;
   const k=e.target.id&&e.target.id.startsWith("f-")?e.target.id.slice(2):null;
@@ -1502,7 +1512,7 @@ function fill(r){
   else{$("f-"+k).value=r[k]||(k==="rnum"?"R":"");if(VALID[k])$("f-"+k).closest(".f").classList.remove("err")}});
  $("complete").setAttribute("aria-pressed",String(r.complete==="y"));
  $("complete").textContent=r.complete==="y"?"✓ Complete":"Mark Complete";
- updatePicWarnings();applyTpVis();
+ updatePicWarnings();applyTpVis();applyGpVis();
 }
 function read(){
  const r={};
@@ -1514,6 +1524,7 @@ function read(){
   else if(t==="calc"){}
   else r[k]=$("f-"+k).value.trim()});
  if(r.rnum==="R")r.rnum="";
+ if(activeType==="clp"&&r.equip!=="GP"){r.minid="";r.ilimin=""} // gauge plate data belongs to GP runs only
  r.complete=$("complete").getAttribute("aria-pressed")==="true"?"y":"n";
  return r}
 async function setCompleteNow(id,val){
